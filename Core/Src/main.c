@@ -29,7 +29,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "fsm.h"
+#include "das-fsm-api.h"
 #include "potentiometer.h"
 #include "feedback.h"
 #include "can-communication-router-api.h"
@@ -132,19 +132,21 @@ int main(void) {
                                                },
     };
 
-    fsm_state_t current_state = fsm_run_state(FSM_STATE_INIT, &can_configs);
+    // A failure here means the state table is wrong: it is a programming error
+    if (das_fsm_api_init(can_configs) != DAS_FSM_RC_OK) {
+        Error_Handler();
+    }
+    (void)das_fsm_api_run();
 
-    if (adc_start_dma_feedback() == FEEDBACK_RC_ERROR) {
-        current_state = FSM_STATE_ERROR;
-    } else if (adc_start_dma_potentiometer() == POTENTIOMETER_RC_ERROR) {
-        current_state = FSM_STATE_ERROR;
+    if (adc_start_dma_feedback() == FEEDBACK_RC_ERROR || adc_start_dma_potentiometer() == POTENTIOMETER_RC_ERROR) {
+        (void)das_fsm_api_request(DAS_FSM_STATE_ERROR);
     }
     /* USER CODE END 2 */
 
     /* Infinite loop */
     /* USER CODE BEGIN WHILE */
     while (1) {
-        current_state = fsm_run_state(current_state, NULL);
+        (void)das_fsm_api_run();
         /* USER CODE END WHILE */
 
         /* USER CODE BEGIN 3 */

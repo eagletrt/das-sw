@@ -103,9 +103,9 @@ Il router CAN è il punto destinato alla deserializzazione dei messaggi e all'ag
 
 ### Macchina a stati
 
-File: `fsm.h`, `fsm.c`.
+File: `das-fsm.h`, `das-fsm-api.h`, `das-fsm-api.c`.
 
-La FSM, generata con `gv_fsm`, definisce quattro stati:
+La FSM usa la libreria [`libfsm-sw`](https://github.com/eagletrt/libfsm-sw) (`v0.1.0`) e definisce quattro stati, uguali per front e rear:
 
 ```mermaid
 stateDiagram-v2
@@ -118,22 +118,22 @@ stateDiagram-v2
     FLASH --> ERROR: errore rilevato
 ```
 
-`INIT` inizializza attualmente feedback e potenziometri. `IDLE`, `FLASH`, `ERROR` e le funzioni di transizione costituiscono lo scheletro della logica futura; non eseguono ancora operazioni applicative. `ERROR` non prevede una transizione di uscita.
+`INIT` inizializza attualmente feedback e potenziometri. `IDLE`, `FLASH` ed `ERROR` costituiscono lo scheletro della logica futura; non eseguono ancora operazioni applicative. `ERROR` non prevede una transizione di uscita.
 
 ## Avvio e ciclo applicativo
 
 Dopo l'inizializzazione delle periferiche, `main.c`:
 
 1. prepara per ciascuna rete CAN le callback di trasmissione, ricezione e sezione critica;
-2. esegue una prima iterazione della FSM nello stato `INIT`;
-3. avvia le acquisizioni DMA di feedback e potenziometri;
-4. richiama continuamente `fsm_run_state()`.
+2. inizializza la FSM con `das_fsm_api_init()` ed esegue una prima iterazione nello stato `INIT`;
+3. avvia le acquisizioni DMA di feedback e potenziometri; se falliscono, richiede lo stato `ERROR`;
+4. richiama continuamente `das_fsm_api_run()`.
 
 ### Stato di integrazione attuale
 
 La struttura software è più avanti del wiring nel main loop. Prima di aggiungere nuova logica è importante sapere che:
 
-- la configurazione CAN costruita in `main.c` viene passata alla FSM, ma `fsm_do_init()` non la usa ancora e non chiama `can_communication_api_init()`;
+- la configurazione CAN costruita in `main.c` viene salvata dalla FSM, ma lo stato `INIT` non la usa ancora e non chiama `can_communication_api_init()`;
 - il main loop non richiama ancora `can_communication_api_process_rx()` o `can_communication_api_process_tx()`;
 - il router CAN non deserializza ancora i frame;
 - acquisitori ed encoder dispongono delle rispettive API, ma la loro inizializzazione non è ancora inserita nella FSM;
