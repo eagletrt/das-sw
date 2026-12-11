@@ -4,15 +4,8 @@
 #include "feedback-api.h"
 #include "potentiometer-api.h"
 
-/*!
- * \brief Data given to every state function
- */
-struct DasFsmData {
-    const struct CanCommunicationNetworkConfig *can_configs; /*!< One configuration for each CAN network */
-};
-
-static struct FSMHandler das_fsm_handler;
-static struct DasFsmData das_fsm_data;
+EAGLETRT_STATIC struct FSMHandler das_fsm_handler;
+EAGLETRT_STATIC struct DasFsmData das_fsm_data;
 
 static void das_fsm_do_init(void *data);
 static void das_fsm_do_idle(void *data);
