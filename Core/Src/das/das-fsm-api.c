@@ -89,7 +89,7 @@ enum DasFsmState das_fsm_api_get_state(void) {
 }
 
 static void das_fsm_do_init(void *data) {
-    // The CAN configuration in data is not used yet: CAN start-up is TODO #3
+    // data holds the CAN configuration, but INIT does not start CAN yet
     EAGLETRT_API_UNUSED(data);
     if (feedback_api_init() != FEEDBACK_RC_OK || potentiometer_api_init() != POTENTIOMETER_RC_OK) {
         (void)das_fsm_api_request(DAS_FSM_STATE_ERROR);
